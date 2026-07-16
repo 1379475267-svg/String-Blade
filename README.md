@@ -6,7 +6,12 @@
 
 **String Blade** is a browser-based guitar chord combat game built with Vite, TypeScript, Phaser, Web Audio API, and Web MIDI. It turns chord input into battle actions: play chords to attack, guard, parry, heal, dodge, shield, or follow rhythm-based chord progressions.
 
-Live demo: [https://stringblade.netlify.app](https://stringblade.netlify.app)
+Live demos:
+
+- Alibaba Cloud: [http://47.109.136.234/projects/string-blade/](http://47.109.136.234/projects/string-blade/)
+- Netlify (recommended for microphone access): [https://stringblade.netlify.app](https://stringblade.netlify.app)
+
+> Microphone access normally requires HTTPS or localhost. Use the Netlify version when playing with microphone input; the Alibaba Cloud version supports manual controls.
 
 ### Preview
 
@@ -115,6 +120,14 @@ This project is configured for Netlify with `netlify.toml`.
 String Blade is released under the MIT License. See [LICENSE](LICENSE).
 
 ## 中文
+
+在线体验：
+
+- 阿里云在线版：[http://47.109.136.234/projects/string-blade/](http://47.109.136.234/projects/string-blade/)
+- Netlify（麦克风输入推荐）：[https://stringblade.netlify.app](https://stringblade.netlify.app)
+
+> 浏览器通常只允许 HTTPS 或 localhost 使用麦克风。需要麦克风输入时请优先打开 Netlify 版本；阿里云版本可使用手动控制。
+
 
 **String Blade** 是一个运行在浏览器里的吉他和弦战斗游戏，使用 Vite、TypeScript、Phaser、Web Audio API 和 Web MIDI 构建。它会把和弦输入转换成战斗动作：弹和弦可以攻击、防御、弹反、回血、闪避、开护盾，也可以按照节奏完成和弦走向。
 
