@@ -13,7 +13,7 @@ Live demo: [https://stringblade.netlify.app](https://stringblade.netlify.app)
 ### Preview
 
 <p align="center">
-  <img src="docs/images/gameplay.png" alt="String Blade duel mode gameplay" width="100%" />
+  <img src="docs/images/gameplay.jpg" alt="String Blade duel mode gameplay" width="100%" />
 </p>
 
 The live interface combines the battle scene, chord controls, audio/MIDI status, score, combo, and wave tracking in one responsive screen.
