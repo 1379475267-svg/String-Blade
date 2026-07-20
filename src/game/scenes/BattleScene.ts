@@ -58,6 +58,7 @@ const GUARD_WINDOW_SECONDS = 0.85
 const PERFECT_WINDOW_SECONDS = 0.34
 const PERFECT_RHYTHM_SECONDS = 0.28
 const GOOD_RHYTHM_SECONDS = 0.68
+const HUD_UPDATE_INTERVAL_SECONDS = 1 / 20
 
 const DUEL_SKILL_COOLDOWNS: Partial<Record<ChordName, { manual: number; audio: number }>> = {
   C: { manual: 260, audio: 760 },
@@ -101,6 +102,7 @@ export class BattleScene extends Phaser.Scene {
   private status = 'C attack / G guard'
   private lastAttackAt = 0
   private readonly skillCooldowns = new Map<ChordName, number>()
+  private hudUpdateElapsed = 0
   private dodgeUntil = 0
   private shieldUntil = 0
   private readonly handleResize = () => this.layout()
@@ -128,14 +130,15 @@ export class BattleScene extends Phaser.Scene {
 
   update(_time: number, deltaMs: number) {
     const delta = Math.min(0.05, deltaMs / 1000)
+    this.hudUpdateElapsed += delta
     if (this.gameOver) {
-      this.emitHud()
+      this.emitHudWhenDue()
       return
     }
     if (this.paused) {
       this.drawHealthBars()
       this.drawAudioRibbon()
-      this.emitHud()
+      this.emitHudWhenDue()
       return
     }
 
@@ -161,7 +164,7 @@ export class BattleScene extends Phaser.Scene {
     this.updateProjectiles(delta)
     this.drawHealthBars()
     this.drawAudioRibbon()
-    this.emitHud()
+    this.emitHudWhenDue()
   }
 
   setAudioData(data: {
@@ -872,6 +875,14 @@ export class BattleScene extends Phaser.Scene {
       attackTimer: Math.max(1.7, 3.2 - level * 0.16),
       level,
     }
+  }
+
+  private emitHudWhenDue() {
+    if (this.hudUpdateElapsed < HUD_UPDATE_INTERVAL_SECONDS) {
+      return
+    }
+    this.hudUpdateElapsed %= HUD_UPDATE_INTERVAL_SECONDS
+    this.emitHud()
   }
 
   private emitHud() {

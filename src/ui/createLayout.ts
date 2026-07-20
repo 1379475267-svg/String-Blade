@@ -1,11 +1,21 @@
 import { chordOrder } from '../game/audio/AudioChordDetector'
 
 const chordButtons = chordOrder
-  .map((chord) => `<button id="pad${chord}" type="button"><span>${chord}</span><small>Chord</small></button>`)
+  .map(
+    (chord, index) => `
+      <button
+        id="pad${chord}"
+        type="button"
+        aria-label="Play ${chord} chord manually"
+        aria-keyshortcuts="${index + 1}"
+      >
+        <span>${chord}</span><small>Key ${index + 1}</small>
+      </button>`,
+  )
   .join('')
 
 const calibrationButtons = chordOrder
-  .map((chord) => `<button id="cal${chord}" type="button">Cal ${chord}</button>`)
+  .map((chord) => `<button id="cal${chord}" type="button" aria-label="Calibrate ${chord} chord">Cal ${chord}</button>`)
   .join('')
 
 export const createLayout = (root: HTMLElement) => {
@@ -44,7 +54,16 @@ export const createLayout = (root: HTMLElement) => {
         <div class="progression-panel" aria-label="chord progression">
           <span id="levelName">Duel Mode</span>
           <div id="progressionSteps" class="progression-steps"></div>
-          <div id="rhythmMeter" class="rhythm-meter">
+          <div
+            id="rhythmMeter"
+            class="rhythm-meter"
+            role="progressbar"
+            aria-label="rhythm window"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="100"
+            aria-valuetext="Ready"
+          >
             <span class="good-zone"></span>
             <span class="perfect-zone"></span>
             <i></i>
@@ -59,9 +78,9 @@ export const createLayout = (root: HTMLElement) => {
             <span>Game Mode</span>
             <strong id="modeLabel">Duel</strong>
           </div>
-          <div class="segmented-control">
-            <button id="modeDuel" type="button" class="is-selected">Duel</button>
-            <button id="modeProgression" type="button">Progression</button>
+          <div class="segmented-control" role="group" aria-label="game mode">
+            <button id="modeDuel" type="button" class="is-selected" aria-pressed="true">Duel</button>
+            <button id="modeProgression" type="button" aria-pressed="false">Progression</button>
           </div>
           <select id="difficultySelect" aria-label="difficulty">
             <option value="easy">Easy</option>
@@ -69,39 +88,32 @@ export const createLayout = (root: HTMLElement) => {
             <option value="hard">Hard</option>
           </select>
           <div class="run-controls">
-            <button id="pauseButton" type="button">Pause</button>
-            <button id="restartButton" type="button">Restart</button>
+            <button id="pauseButton" type="button" aria-keyshortcuts="P">Pause</button>
+            <button id="restartButton" type="button" aria-keyshortcuts="R">Restart</button>
             <strong id="pauseState">Live</strong>
           </div>
         </div>
         <div class="panel-header">
           <span>Audio Core</span>
-          <strong id="micState" data-state="idle">Mic off</strong>
+          <strong id="micState" data-state="idle" role="status" aria-live="polite">Mic off</strong>
         </div>
-        <button id="micButton" class="primary-action" type="button">
-          <span class="button-icon"></span>
-          Start Mic
-        </button>
-        <button id="midiButton" class="secondary-action" type="button">
-          <span class="button-icon"></span>
-          Start MIDI
-        </button>
+        <div class="input-actions" aria-label="input connections">
+          <button id="micButton" class="primary-action" type="button" data-state="idle" aria-busy="false">
+            <span class="button-icon" aria-hidden="true"></span>
+            <span id="micButtonLabel">Start mic</span>
+          </button>
+          <button id="midiButton" class="secondary-action" type="button" data-state="idle" aria-busy="false">
+            <span class="button-icon" aria-hidden="true"></span>
+            <span id="midiButtonLabel">Start MIDI</span>
+          </button>
+        </div>
         <div class="meter-grid">
-          <span>MIDI</span><strong id="midiState" data-state="idle">MIDI off</strong>
+          <span>MIDI</span><strong id="midiState" data-state="idle" role="status" aria-live="polite">MIDI off</strong>
           <span>Cal</span><strong id="calibrationState">Calibration off</strong>
-          <span>State</span><strong id="battleStatus">C attack / G guard</strong>
+          <span>State</span><strong id="battleStatus" role="status" aria-live="polite">C attack / G guard</strong>
           <span>Chord</span><strong id="detected">-</strong>
           <span>Lock</span><strong id="confidence">0%</strong>
           <span>Input</span><strong id="volume">0%</strong>
-        </div>
-        <div class="calibration-panel">
-          <div class="panel-header compact">
-            <span>Mic Tuning</span>
-            <strong>Hold chord</strong>
-          </div>
-          <div class="calibration-pad" aria-label="microphone calibration controls">
-            ${calibrationButtons}
-          </div>
         </div>
         <div class="blade-panel">
           <div class="panel-header compact">
@@ -112,28 +124,65 @@ export const createLayout = (root: HTMLElement) => {
             ${chordButtons}
           </div>
         </div>
-        <div class="chord-chart-panel">
-          <div class="panel-header compact">
-            <span>Guitar Shape</span>
-            <strong id="chartChord">C</strong>
+        <details class="advanced-tools">
+          <summary>
+            <span>Practice tools<small>Mic calibration and guitar shape</small></span>
+          </summary>
+          <div class="advanced-tools-content">
+            <div class="calibration-panel">
+              <div class="panel-header compact">
+                <span>Mic Tuning</span>
+                <strong>Hold chord</strong>
+              </div>
+              <div class="calibration-pad" aria-label="microphone calibration controls">
+                ${calibrationButtons}
+              </div>
+            </div>
+            <div class="chord-chart-panel">
+              <div class="panel-header compact">
+                <span>Guitar Shape</span>
+                <strong id="chartChord">C</strong>
+              </div>
+              <div id="chordChart" class="chord-chart"></div>
+            </div>
           </div>
-          <div id="chordChart" class="chord-chart"></div>
-        </div>
+        </details>
       </aside>
-
-      <section id="onboarding" class="onboarding" aria-label="how to play">
-        <div class="onboarding-panel">
-          <span class="eyebrow">String Blade</span>
-          <h2>Chord Combat</h2>
-          <div class="guide-grid">
-            <div><strong>C</strong><span>Attack</span></div>
-            <div><strong>G</strong><span>Guard / Parry</span></div>
-            <div><strong>Am+</strong><span>Skills</span></div>
-          </div>
-          <p>Launch energy shots, guard enemy projectiles, and use extra chords for healing, dodging, shields, and heavy attacks.</p>
-          <button id="startGameButton" type="button">Start Playing</button>
-        </div>
-      </section>
     </main>
+
+    <dialog
+      id="onboarding"
+      class="onboarding"
+      aria-labelledby="onboardingTitle"
+      aria-describedby="onboardingDescription"
+    >
+      <div class="onboarding-panel">
+        <div class="onboarding-heading">
+          <span>Set your input</span>
+          <h2 id="onboardingTitle">Choose how you play.</h2>
+          <p id="onboardingDescription">
+            Start instantly with the chord keys, connect a MIDI controller, or let the microphone listen to your guitar.
+          </p>
+        </div>
+        <div class="input-choice-list" role="group" aria-label="preferred input">
+          <button id="onboardingManual" class="input-choice" type="button" aria-pressed="true">
+            <span class="choice-mark" aria-hidden="true">1</span>
+            <span><strong>Manual controls</strong><small>Play now with the on-screen chord keys.</small></span>
+            <span class="choice-state">Selected</span>
+          </button>
+          <button id="onboardingMic" class="input-choice" type="button" aria-pressed="false">
+            <span class="choice-mark" aria-hidden="true">2</span>
+            <span><strong>Microphone</strong><small>Listen for live guitar chords after permission is granted.</small></span>
+            <span class="choice-state">Choose</span>
+          </button>
+          <button id="onboardingMidi" class="input-choice" type="button" aria-pressed="false">
+            <span class="choice-mark" aria-hidden="true">3</span>
+            <span><strong>MIDI controller</strong><small>Use note input from a connected keyboard or guitar interface.</small></span>
+            <span class="choice-state">Choose</span>
+          </button>
+        </div>
+        <button id="startGameButton" type="button">Start manual run</button>
+      </div>
+    </dialog>
   `
 }

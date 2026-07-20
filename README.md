@@ -2,6 +2,8 @@
 
 [English](#english) | [中文](#中文)
 
+Current release: **v0.2.0 — Frontend Workbench**
+
 ## English
 
 **String Blade** is a browser-based guitar chord combat game built with Vite, TypeScript, Phaser, Web Audio API, and Web MIDI. It turns chord input into battle actions: play chords to attack, guard, parry, heal, dodge, shield, or follow rhythm-based chord progressions.
@@ -39,6 +41,7 @@ Progression mode grades timing as `Early`, `Good`, or `Perfect`. Better timing a
 ### Input Modes
 
 - Manual chord buttons for `C`, `G`, `Am`, `Em`, `D`, `Dm`, `E`, `A`, and `F`
+- Keyboard controls: `1`–`9` for chords, `P` to pause/resume, and `R` to restart
 - Microphone chord recognition through the Web Audio API
 - Per-chord microphone calibration for all supported chords
 - Web MIDI input for MIDI keyboards and digital pianos
@@ -61,7 +64,7 @@ Progression mode grades timing as `Early`, `Good`, or `Perfect`. Better timing a
 ### Performance and Maintenance
 
 - The application entry dynamically loads the game bootstrap so the initial entry chunk stays small.
-- HUD updates skip unchanged DOM writes, and chord charts/progression steps only redraw when their state changes.
+- HUD updates skip unchanged DOM writes and are capped at 20 FPS; audio input sampling is capped at 30 FPS.
 - Microphone startup is idempotent, microphone streams can be stopped cleanly, and page teardown releases audio and Phaser resources.
 - Pitch anchoring reuses its sample buffer and runs on a lighter cadence while waveform and spectrum rendering continue in real time.
 - TypeScript checks are available through `npm run typecheck`.
@@ -108,7 +111,7 @@ This project is configured for Netlify with `netlify.toml`.
 
 ### Roadmap
 
-- **v0.2**: richer Duel chord skills, improved calibration controls, pause/restart flow, and documentation polish
+- **v0.2 (current)**: redesigned Workbench UI, improved onboarding and controls, richer Duel skills, and performance tuning
 - **v0.3**: fuller level system, character art, stronger skill effects, improved calibration guidance
 - **v1.0**: playable public demo, leaderboard, more music-game systems, and broader chord progression content
 
@@ -117,6 +120,8 @@ This project is configured for Netlify with `netlify.toml`.
 String Blade is released under the MIT License. See [LICENSE](LICENSE).
 
 ## 中文
+
+当前版本：**v0.2.0 — Frontend Workbench**
 
 在线体验：[https://stringblade.netlify.app](https://stringblade.netlify.app)
 
@@ -155,6 +160,7 @@ Progression 模式会根据节奏判定 `Early`、`Good`、`Perfect`。时机越
 ### 输入方式
 
 - `C`、`G`、`Am`、`Em`、`D`、`Dm`、`E`、`A`、`F` 手动和弦按钮
+- 键盘操作：数字键 `1`–`9` 触发和弦，`P` 暂停/继续，`R` 重新开始
 - 通过 Web Audio API 进行麦克风和弦识别
 - 为所有支持的和弦提供逐和弦麦克风校准
 - 支持 MIDI 键盘和电子琴的 Web MIDI 输入
@@ -177,7 +183,7 @@ Progression 模式会根据节奏判定 `Early`、`Good`、`Perfect`。时机越
 ### 性能与维护
 
 - 应用入口会动态加载游戏启动逻辑，让初始入口 chunk 保持较小。
-- HUD 更新会跳过未变化的 DOM 写入，和弦图与和弦走向只在状态变化时重绘。
+- HUD 会跳过未变化的 DOM 写入并限制在 20 FPS；音频输入采样限制在 30 FPS。
 - 麦克风启动是幂等的，音频流可以被干净停止，页面卸载时会释放音频和 Phaser 资源。
 - 音高锚定复用采样 buffer，并以更轻的频率运行；波形和频谱仍保持实时显示。
 - 可通过 `npm run typecheck` 单独执行 TypeScript 类型检查。
@@ -224,7 +230,7 @@ npm run build
 
 ### 后续计划
 
-- **v0.2**：更丰富的 Duel 和弦技能、校准控件优化、暂停/重开流程、文档完善
+- **v0.2（当前版本）**：重做 Workbench 界面与首次引导、完善控制方式、丰富 Duel 技能并优化性能
 - **v0.3**：更完整的关卡系统、角色素材、更强的技能特效、更清晰的校准引导
 - **v1.0**：可玩的正式公开 Demo、排行榜、更多音乐玩法和更丰富的和弦走向内容
 
