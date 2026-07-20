@@ -1,0 +1,20 @@
+{
+  "scannedAt": "2026-07-21",
+  "framework": "Vite 8, TypeScript 6, Phaser 4",
+  "fontStack": "Inter and system UI in src/style.css",
+  "palette": "Dark canvas with amber attack and cyan defense accents",
+  "motion": "CSS transitions only; no motion library",
+  "spacing": "Ad hoc pixel values; no prior token scale",
+  "preserve": [
+    "dark battle stage",
+    "amber attack semantics",
+    "cyan defense semantics",
+    "single-page game shell"
+  ],
+  "introduce": [
+    "portable tokens",
+    "display and body font pairing",
+    "complete interaction states",
+    "responsive information priorities"
+  ]
+}

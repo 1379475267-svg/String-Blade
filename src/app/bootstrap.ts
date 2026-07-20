@@ -56,9 +56,14 @@ export const bootstrap = () => {
 
   phaserGame.events.once(Phaser.Core.Events.READY, () => {
     battleScene = phaserGame.scene.getScene('BattleScene') as BattleScene
+    phaserGame.canvas.setAttribute('role', 'img')
+    phaserGame.canvas.setAttribute(
+      'aria-label',
+      'String Blade battle stage. Use the chord controls, number keys, microphone, or MIDI to play.',
+    )
   })
 
-  bindControls(detector, midiInput, () => battleScene)
+  const stopControls = bindControls(detector, midiInput, () => battleScene)
   const stopAudioSync = syncAudioToScene(detector, () => battleScene)
   let cleanedUp = false
   const cleanup = () => {
@@ -67,6 +72,7 @@ export const bootstrap = () => {
     }
 
     cleanedUp = true
+    stopControls()
     stopAudioSync()
     void detector.stop()
     phaserGame.destroy(true)
@@ -122,39 +128,136 @@ const bindControls = (
     getBattleScene()?.restartRun()
   })
 
-  bindOnboarding()
+  bindOnboarding(detector, midiInput)
+
+  const handleKeyboardShortcut = (event: KeyboardEvent) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+      return
+    }
+    const target = event.target as HTMLElement | null
+    if (
+      target?.matches('button, input, select, textarea') ||
+      target?.isContentEditable ||
+      document.querySelector<HTMLDialogElement>('#onboarding')?.open
+    ) {
+      return
+    }
+
+    const chordIndex = Number(event.key) - 1
+    if (Number.isInteger(chordIndex) && chordIndex >= 0 && chordIndex < chordOrder.length) {
+      event.preventDefault()
+      getBattleScene()?.triggerChord(chordOrder[chordIndex], true)
+      return
+    }
+    if (event.key.toLowerCase() === 'p') {
+      event.preventDefault()
+      getBattleScene()?.togglePaused()
+    } else if (event.key.toLowerCase() === 'r') {
+      event.preventDefault()
+      getBattleScene()?.restartRun()
+    }
+  }
+  window.addEventListener('keydown', handleKeyboardShortcut)
+  return () => window.removeEventListener('keydown', handleKeyboardShortcut)
 }
 
-const bindOnboarding = () => {
-  const onboarding = requireElement('#onboarding')
+const bindOnboarding = (detector: AudioChordDetector, midiInput: MidiChordInput) => {
+  const onboarding = requireElement<HTMLDialogElement>('#onboarding')
+  const manualButton = requireElement<HTMLButtonElement>('#onboardingManual')
+  const micButton = requireElement<HTMLButtonElement>('#onboardingMic')
+  const midiButton = requireElement<HTMLButtonElement>('#onboardingMidi')
+  const startButton = requireElement<HTMLButtonElement>('#startGameButton')
+  const storageKey = 'string-blade-onboarding-seen-v2'
+  const choices = [manualButton, micButton, midiButton]
+  let selectedInput: 'manual' | 'mic' | 'midi' = 'manual'
+
+  const selectInput = (input: typeof selectedInput) => {
+    selectedInput = input
+    const selectedButton = input === 'manual' ? manualButton : input === 'mic' ? micButton : midiButton
+    for (const button of choices) {
+      const isSelected = button === selectedButton
+      button.setAttribute('aria-pressed', String(isSelected))
+      const state = button.querySelector<HTMLElement>('.choice-state')
+      if (state) {
+        state.textContent = isSelected ? 'Selected' : 'Choose'
+      }
+    }
+    startButton.textContent =
+      input === 'manual' ? 'Start manual run' : input === 'mic' ? 'Connect mic and play' : 'Connect MIDI and play'
+  }
+
   const dismissOnboarding = () => {
-    onboarding.classList.add('is-hidden')
+    if (onboarding.open) {
+      onboarding.close()
+    }
     try {
-      localStorage.setItem('string-blade-onboarding-seen', 'true')
+      localStorage.setItem(storageKey, 'true')
     } catch {
       // Ignore storage failures in strict privacy modes.
     }
   }
 
+  const startSelectedInput = async () => {
+    startButton.disabled = true
+    startButton.setAttribute('aria-busy', 'true')
+    startButton.textContent = selectedInput === 'manual' ? 'Starting run' : 'Connecting input'
+    if (selectedInput === 'mic') {
+      await detector.start()
+    } else if (selectedInput === 'midi') {
+      await midiInput.start()
+    }
+    dismissOnboarding()
+  }
+
   try {
-    if (localStorage.getItem('string-blade-onboarding-seen') === 'true') {
-      onboarding.classList.add('is-hidden')
+    if (localStorage.getItem(storageKey) === 'true') {
+      return
     }
   } catch {
     // Leave onboarding visible when storage cannot be read.
   }
 
-  requireElement<HTMLButtonElement>('#startGameButton').addEventListener('click', dismissOnboarding)
+  manualButton.addEventListener('click', () => selectInput('manual'))
+  micButton.addEventListener('click', () => selectInput('mic'))
+  midiButton.addEventListener('click', () => selectInput('midi'))
+  startButton.addEventListener('click', () => {
+    void startSelectedInput()
+  })
+  onboarding.addEventListener('click', (event) => {
+    if (event.target !== onboarding) {
+      return
+    }
+    const bounds = onboarding.getBoundingClientRect()
+    const clickedOutside =
+      event.clientX < bounds.left ||
+      event.clientX > bounds.right ||
+      event.clientY < bounds.top ||
+      event.clientY > bounds.bottom
+    if (clickedOutside) {
+      onboarding.close()
+    }
+  })
+
+  onboarding.showModal()
+  manualButton.focus()
 }
 
 const syncAudioToScene = (detector: AudioChordDetector, getBattleScene: () => BattleScene | null) => {
-  // Audio frames are polled from the browser and pushed into Phaser once per animation frame.
+  // Audio frames are polled from the browser and pushed into Phaser at most 30 times per second.
   let animationFrameId = 0
   let stopped = false
-  const sync = () => {
+  let lastSyncAt = 0
+  const syncIntervalMs = 1000 / 30
+  const sync = (now: number) => {
     if (stopped) {
       return
     }
+
+    animationFrameId = requestAnimationFrame(sync)
+    if (detector.state !== 'ready' || now - lastSyncAt < syncIntervalMs) {
+      return
+    }
+    lastSyncAt = now
 
     const detection = detector.read()
     const battleScene = getBattleScene()
@@ -170,10 +273,9 @@ const syncAudioToScene = (detector: AudioChordDetector, getBattleScene: () => Ba
       battleScene?.triggerChord(detection.chord as ChordName, false)
     }
 
-    animationFrameId = requestAnimationFrame(sync)
   }
 
-  sync()
+  animationFrameId = requestAnimationFrame(sync)
   return () => {
     stopped = true
     cancelAnimationFrame(animationFrameId)

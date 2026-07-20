@@ -25,8 +25,15 @@ type HudElements = {
   rhythm: HTMLElement
   rhythmMeter: HTMLElement
   rhythmRating: HTMLElement
+  pauseOverlay: HTMLElement
   pauseButton: HTMLButtonElement
   pauseState: HTMLElement
+  modeDuel: HTMLButtonElement
+  modeProgression: HTMLButtonElement
+  micButton: HTMLButtonElement
+  micButtonLabel: HTMLElement
+  midiButton: HTMLButtonElement
+  midiButtonLabel: HTMLElement
   chartChord: HTMLElement
   chordChart: HTMLElement
   target: HTMLElement
@@ -54,7 +61,7 @@ export class HudController {
   private readonly chartRenderer: ChordChartRenderer
   private bestStats: BestStats
   private readonly textCache = new WeakMap<HTMLElement, string>()
-  private readonly dataCache = new WeakMap<HTMLElement, string>()
+  private readonly attributeCache = new WeakMap<HTMLElement, Map<string, string>>()
   private lastProgressionKey = ''
   private lastChartChord: ChordName = 'C'
 
@@ -78,8 +85,15 @@ export class HudController {
       rhythm: requireElement('#rhythmMeter i'),
       rhythmMeter: requireElement('#rhythmMeter'),
       rhythmRating: requireElement('#rhythmRating'),
+      pauseOverlay: requireElement('.pause-overlay'),
       pauseButton: requireElement('#pauseButton'),
       pauseState: requireElement('#pauseState'),
+      modeDuel: requireElement('#modeDuel'),
+      modeProgression: requireElement('#modeProgression'),
+      micButton: requireElement('#micButton'),
+      micButtonLabel: requireElement('#micButtonLabel'),
+      midiButton: requireElement('#midiButton'),
+      midiButtonLabel: requireElement('#midiButtonLabel'),
       chartChord: requireElement('#chartChord'),
       chordChart: requireElement('#chordChart'),
       target: requireElement('#target'),
@@ -107,6 +121,11 @@ export class HudController {
     this.setText(this.elements.wave, String(state.wave))
     this.setText(this.elements.mode, state.mode === 'duel' ? 'Duel' : 'Progression')
     this.setText(this.elements.level, state.mode === 'duel' ? 'Duel Mode' : state.levelName || 'Progression')
+    this.setData(this.elements.shell, 'mode', state.mode)
+    this.setAttribute(this.elements.modeDuel, 'aria-pressed', String(state.mode === 'duel'))
+    this.setAttribute(this.elements.modeProgression, 'aria-pressed', String(state.mode === 'progression'))
+    this.elements.modeDuel.classList.toggle('is-selected', state.mode === 'duel')
+    this.elements.modeProgression.classList.toggle('is-selected', state.mode === 'progression')
 
     const progressionKey =
       state.mode === 'progression' ? `${state.progression.join('|')}:${state.progressionIndex}` : 'duel'
@@ -124,8 +143,15 @@ export class HudController {
     this.elements.rhythm.style.width = `${rhythmPercent}%`
     this.setData(this.elements.rhythmMeter, 'rating', state.rhythmRating)
     this.setText(this.elements.rhythmRating, state.mode === 'progression' ? state.rhythmRating.toUpperCase() : 'Duel timing')
+    this.setAttribute(this.elements.rhythmMeter, 'aria-valuenow', String(Math.round(rhythmPercent)))
+    this.setAttribute(
+      this.elements.rhythmMeter,
+      'aria-valuetext',
+      state.mode === 'progression' ? `${state.rhythmRating}, ${Math.round(rhythmPercent)} percent remaining` : 'Duel timing',
+    )
 
     this.setData(this.elements.shell, 'paused', String(state.paused))
+    this.setAttribute(this.elements.pauseOverlay, 'aria-hidden', String(!state.paused))
     this.setText(this.elements.pauseButton, state.paused ? 'Resume' : 'Pause')
     this.elements.pauseButton.classList.toggle('is-paused', state.paused)
     this.setText(this.elements.pauseState, state.paused ? 'Paused' : 'Live')
@@ -142,6 +168,7 @@ export class HudController {
     this.setText(this.elements.midi, inputState.midiMessage)
     this.setData(this.elements.midi, 'state', inputState.midiState)
     this.setText(this.elements.calibration, inputState.calibrationMessage)
+    this.updateInputButtons(inputState)
 
     for (const chord of chordOrder) {
       this.elements.chordButtons[chord].classList.toggle('is-target', chord === state.target)
@@ -178,6 +205,50 @@ export class HudController {
     this.setText(this.elements.bestCombo, `${this.bestStats.combo}x`)
   }
 
+  private updateInputButtons(inputState: InputHudState) {
+    const micButtonState =
+      inputState.micState === 'asking'
+        ? 'loading'
+        : inputState.micState === 'ready'
+          ? 'success'
+          : inputState.micState === 'denied'
+            ? 'error'
+            : 'idle'
+    const midiButtonState =
+      inputState.midiState === 'asking'
+        ? 'loading'
+        : inputState.midiState === 'ready'
+          ? 'success'
+          : inputState.midiState === 'denied' || inputState.midiState === 'unsupported'
+            ? 'error'
+            : 'idle'
+
+    this.setData(this.elements.micButton, 'state', micButtonState)
+    this.setData(this.elements.midiButton, 'state', midiButtonState)
+    this.setAttribute(this.elements.micButton, 'aria-busy', String(micButtonState === 'loading'))
+    this.setAttribute(this.elements.midiButton, 'aria-busy', String(midiButtonState === 'loading'))
+    this.setText(
+      this.elements.micButtonLabel,
+      micButtonState === 'loading'
+        ? 'Requesting mic'
+        : micButtonState === 'success'
+          ? 'Mic connected'
+          : micButtonState === 'error'
+            ? 'Retry mic'
+            : 'Start mic',
+    )
+    this.setText(
+      this.elements.midiButtonLabel,
+      midiButtonState === 'loading'
+        ? 'Connecting MIDI'
+        : midiButtonState === 'success'
+          ? 'MIDI connected'
+          : midiButtonState === 'error'
+            ? 'Retry MIDI'
+            : 'Start MIDI',
+    )
+  }
+
   private setText(element: HTMLElement, value: string) {
     if (this.textCache.get(element) === value) {
       return
@@ -188,12 +259,20 @@ export class HudController {
   }
 
   private setData(element: HTMLElement, key: string, value: string) {
-    const cacheKey = `${key}:${value}`
-    if (this.dataCache.get(element) === cacheKey) {
+    this.setAttribute(element, `data-${key}`, value)
+  }
+
+  private setAttribute(element: HTMLElement, key: string, value: string) {
+    let cache = this.attributeCache.get(element)
+    if (!cache) {
+      cache = new Map<string, string>()
+      this.attributeCache.set(element, cache)
+    }
+    if (cache.get(key) === value) {
       return
     }
 
-    element.dataset[key] = value
-    this.dataCache.set(element, cacheKey)
+    element.setAttribute(key, value)
+    cache.set(key, value)
   }
 }
