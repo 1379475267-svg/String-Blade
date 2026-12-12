@@ -349,6 +349,14 @@ export class App {
 
   // ------------------------------------------------------------------ game flow
 
+  /** Dev only: start a stage and fast-forward it so a screenshot can be taken without playing. */
+  debugStage(i: number, seconds: number, boss = false) {
+    this.startStage(i)
+    const g = this.game
+    if (g && boss) g.skipToBoss()
+    if (g) for (let t = 0; t < seconds; t += 1 / 60) g.update(1 / 60)
+  }
+
   private startStage(i: number) {
     this.stageIndex = i
     this.paused = false

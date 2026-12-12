@@ -118,6 +118,13 @@ export class Game {
     return [...this.enemies].sort((a, b) => a.x - b.x)[0] ?? null
   }
 
+  /** Dev only: jump straight to the boss (for screenshots). */
+  skipToBoss() {
+    this.kills = this.stage.kills
+    this.enemies = []
+    this.setPhase('bossIntro')
+  }
+
   private setPhase(p: Phase) {
     this.phase = p
     this.phaseT = 0
