@@ -1,9 +1,9 @@
-import '@fontsource/ibm-plex-sans/latin-400.css'
-import '@fontsource/ibm-plex-sans/latin-500.css'
-import '@fontsource/ibm-plex-sans/latin-600.css'
-import '@fontsource/ibm-plex-sans/latin-700.css'
-import '@fontsource/tomorrow/latin-700.css'
 import './style.css'
-import './redesign.css'
+import { App } from './ui/app'
 
-void import('./app/bootstrap').then(({ bootstrap }) => bootstrap())
+const root = document.getElementById('app')
+if (root) {
+  const app = new App(root)
+  // Handy for poking at the game from the dev console; not included in production builds.
+  if (import.meta.env.DEV) (window as unknown as { __app: App }).__app = app
+}
