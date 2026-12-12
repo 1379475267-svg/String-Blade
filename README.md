@@ -1,201 +1,43 @@
-# String Blade
+# 弦刃 · String Blade
 
-[English](#english) | [中文](#中文)
+[中文](#中文) | [English](#english)
 
-Current release: **v0.2.0 — Frontend Workbench**
+![String Blade title screen](docs/images/title.png)
 
-## English
-
-**String Blade** is a browser-based guitar chord combat game built with Vite, TypeScript, Phaser, Web Audio API, and Web MIDI. It turns chord input into battle actions: play chords to attack, guard, parry, heal, dodge, shield, or follow rhythm-based chord progressions.
-
-Live demo: [https://stringblade.netlify.app](https://stringblade.netlify.app)
-
-> Microphone access requires HTTPS or localhost. The Netlify deployment supports the complete input experience.
-
-### Preview
-
-<p align="center">
-  <img src="docs/images/gameplay.jpg" alt="String Blade duel mode gameplay" width="100%" />
-</p>
-
-The live interface combines the battle scene, chord controls, audio/MIDI status, score, combo, and wave tracking in one responsive screen.
-
-### Gameplay
-
-String Blade currently has two modes:
-
-- **Duel Mode**: battle an enemy that fires projectiles over time. Use chord skills to attack, defend, and survive.
-- **Progression Mode**: play a given chord progression in rhythm. Correct chords attack the enemy; wrong or missed chords damage the player.
-
-Current Duel skills:
-
-- `C`: basic slash / energy projectile attack
-- `G`: guard, with perfect parry timing to reflect enemy attacks
-- `Am`: small heal
-- `Em`: dodge window
-- `F`: heavy flame slash
-- `Dm`: temporary shield
-
-Progression mode grades timing as `Early`, `Good`, or `Perfect`. Better timing adds damage and score; perfect timing also restores a little HP.
-
-### Input Modes
-
-- Manual chord buttons for `C`, `G`, `Am`, `Em`, `D`, `Dm`, `E`, `A`, and `F`
-- Keyboard controls: `1`–`9` for chords, `P` to pause/resume, and `R` to restart
-- Microphone chord recognition through the Web Audio API
-- Per-chord microphone calibration for all supported chords
-- Web MIDI input for MIDI keyboards and digital pianos
-- Built-in guitar chord diagrams for supported open chord shapes
-
-### Features
-
-- Phaser-powered 2D battle scene
-- Web Audio microphone permission and browser-native chord detection
-- Web MIDI API support
-- Synthesized sound effects with Web Audio
-- Real-time waveform and spectrum visualization
-- FFT pitch-class scoring, autocorrelation pitch anchoring, calibration profiles, and multi-frame voting
-- Duel combat with projectiles, guard timing, parry reflection, cooldowns, healing, dodging, shielding, and heavy attacks
-- Progression mode with structured chord loops and visible rhythm timing
-- Local best score, wave, and combo tracking
-- Mobile-friendly layout and first-run onboarding
-- Netlify deployment configuration
-
-### Performance and Maintenance
-
-- The application entry dynamically loads the game bootstrap so the initial entry chunk stays small.
-- HUD updates skip unchanged DOM writes and are capped at 20 FPS; audio input sampling is capped at 30 FPS.
-- Microphone startup is idempotent, microphone streams can be stopped cleanly, and page teardown releases audio and Phaser resources.
-- Pitch anchoring reuses its sample buffer and runs on a lighter cadence while waveform and spectrum rendering continue in real time.
-- TypeScript checks are available through `npm run typecheck`.
-
-### Current Limitations
-
-- Microphone chord recognition is affected by room noise, guitar tone, playing dynamics, tuning, and microphone quality.
-- Browser microphone access usually requires HTTPS or `localhost`.
-- The current chord detector is a lightweight gameplay prototype, not a professional music transcription tool.
-- Calibration is available for all supported chords, but `C`, `G`, and `Am` are currently the best-tested shapes.
-- Mobile browser support for Web Audio and Web MIDI can vary by device and browser.
-- Phaser keeps the game bootstrap chunk relatively large even after the entry chunk is split.
-
-### Run Locally
-
-```bash
-npm install
-npm run dev
-```
-
-Open the local Vite URL shown in your terminal.
-
-### Type Check
-
-```bash
-npm run typecheck
-```
-
-### Build
-
-```bash
-npm run build
-```
-
-The production files are generated in `dist/`.
-
-### Deploy
-
-This project is configured for Netlify with `netlify.toml`.
-
-- Build command: `npm run build`
-- Publish directory: `dist`
-- Node version: `22`
-
-### Roadmap
-
-- **v0.2 (current)**: redesigned Workbench UI, improved onboarding and controls, richer Duel skills, and performance tuning
-- **v0.3**: fuller level system, character art, stronger skill effects, improved calibration guidance
-- **v1.0**: playable public demo, leaderboard, more music-game systems, and broader chord progression content
-
-### License
-
-String Blade is released under the MIT License. See [LICENSE](LICENSE).
+在线试玩 / Play: [stringblade.netlify.app](https://stringblade.netlify.app)
 
 ## 中文
 
-当前版本：**v0.2.0 — Frontend Workbench**
-
-在线体验：[https://stringblade.netlify.app](https://stringblade.netlify.app)
-
-> 麦克风输入需要 HTTPS 或 localhost，Netlify 部署提供完整输入体验。
-
-**String Blade** 是一个运行在浏览器里的吉他和弦战斗游戏，使用 Vite、TypeScript、Phaser、Web Audio API 和 Web MIDI 构建。它会把和弦输入转换成战斗动作：弹和弦可以攻击、防御、弹反、回血、闪避、开护盾，也可以按照节奏完成和弦走向。
-
-在线试玩：[https://stringblade.netlify.app](https://stringblade.netlify.app)
-
-### 项目预览
-
-项目文档预留了以下截图或 GIF 占位：
-
-- `docs/images/gameplay.png` - Duel 模式战斗、能量弹、弹反时机和技能效果
-- `docs/images/progression-mode.png` - Progression 模式节奏条和和弦走向
-- `docs/images/mic-calibration.png` - 麦克风校准控件和吉他和弦图界面
+**弦刃**是一个手绘风的吉他和弦动作小游戏。墨团怪带着和弦牌子走过来，弹出牌子上的和弦，就能一刀斩开它。
 
 ### 玩法
 
-String Blade 当前有两种模式：
+- **闯关**：5 关（竹林、渡口、山寺、夜市、城楼），每关用到的和弦越来越多，最后一关 9 个和弦全上。
+- **双和弦怪**：有的怪牌子上有两个和弦，要按顺序弹完。
+- **Boss 节奏战**：斩完一关的怪，Boss 出场，按节拍沿着虚线放出和弦，在和弦落进圆圈时弹出来。卡准拍子是“完美”，伤害翻倍。
+- **第 6 关「回家」：张力与解决**（面向已经会乐理的玩家，开局就能玩）：
+  - 用到七和弦 Dm7、G7、Cmaj7、Am7、Fmaj7。Dm7 和 G7 会在**张力条**里蓄力（G7 蓄得更多），弹出主和弦 Cmaj7 就把张力一次性释放成清场大招。
+  - 连着弹 **Dm7 → G7 → Cmaj7**（ii–V–I）伤害翻倍；张力满了还不解决会“绷断”，扣血。
+  - Boss 是**呼应式**的：它弹出前半句（比如 Dm7 → G7），你补上能让它收住的和弦；它偶尔会走**欺骗终止**（G7 → Am7），按套路弹 Cmaj7 反而错。
+  - 弹对后要跟着**扫弦节奏**（经典民谣型 ↓ ↓↑ ↑↓↑）：键盘空格/↓ = 下扫、↑ = 上扫；麦克风和 MIDI 只判节奏，不判方向。一小节全中有额外伤害。
+  - 有节拍器、鼓、低音伴奏，和弦声部按指法图合成。
+- **慢速模式**：怪走得慢、Boss 拍子更宽松，适合刚学和弦的人。
+- 每关按剩余血量给 1–3 颗星，进度存在浏览器里。
 
-- **Duel 模式**：与会自动发射能量弹的敌人对战。玩家通过和弦技能攻击、防御并存活。
-- **Progression 模式**：按照给定和弦走向和节奏演奏。弹对会攻击敌人，弹错或漏弹会受到伤害。
+### 三种输入
 
-当前 Duel 技能：
+- **真吉他**：打开麦克风直接弹。识别不准的和弦，可以在“和弦练习与校准”页里对着那个和弦校准一次。
+- **MIDI 键盘**：按下和弦的三个音（任意八度、任意转位）就算。
+- **键盘 / 屏幕按钮**：数字键 1–9 依次对应 C、G、Am、Em、D、Dm、E、A、F。
 
-- `C`：基础斩击 / 能量弹攻击
-- `G`：防御，时机准确时可以完美弹反敌方攻击
-- `Am`：小幅回血
-- `Em`：闪避窗口
-- `F`：重击 / 火焰斩
-- `Dm`：临时护盾
+### 技术
 
-Progression 模式会根据节奏判定 `Early`、`Good`、`Perfect`。时机越准，伤害和分数越高；Perfect 还会少量回血。
-
-### 输入方式
-
-- `C`、`G`、`Am`、`Em`、`D`、`Dm`、`E`、`A`、`F` 手动和弦按钮
-- 键盘操作：数字键 `1`–`9` 触发和弦，`P` 暂停/继续，`R` 重新开始
-- 通过 Web Audio API 进行麦克风和弦识别
-- 为所有支持的和弦提供逐和弦麦克风校准
-- 支持 MIDI 键盘和电子琴的 Web MIDI 输入
-- 内置支持和弦的吉他开放和弦图
-
-### 功能
-
-- Phaser 驱动的 2D 战斗场景
-- Web Audio 麦克风权限与浏览器原生和弦检测
-- Web MIDI API 支持
-- Web Audio 合成战斗音效
-- 实时波形和频谱显示
-- FFT 音级评分、自相关音高锚定、校准配置和多帧投票
-- Duel 战斗：能量弹、防御时机、弹反反射、技能冷却、回血、闪避、护盾和重击
-- Progression 模式：结构化和弦走向和可视化节奏判定
-- 本地保存最高分、最高波次和最高连击
-- 移动端友好布局和首次进入引导
-- Netlify 部署配置
-
-### 性能与维护
-
-- 应用入口会动态加载游戏启动逻辑，让初始入口 chunk 保持较小。
-- HUD 会跳过未变化的 DOM 写入并限制在 20 FPS；音频输入采样限制在 30 FPS。
-- 麦克风启动是幂等的，音频流可以被干净停止，页面卸载时会释放音频和 Phaser 资源。
-- 音高锚定复用采样 buffer，并以更轻的频率运行；波形和频谱仍保持实时显示。
-- 可通过 `npm run typecheck` 单独执行 TypeScript 类型检查。
-
-### 当前限制
-
-- 麦克风和弦识别会受到环境噪声、吉他音色、弹奏力度、调音状态和麦克风质量影响。
-- 浏览器麦克风权限通常需要 HTTPS 或 `localhost` 环境。
-- 当前和弦识别是轻量级游戏原型，不是专业级音乐转录工具。
-- 校准功能已经支持所有和弦，但目前 `C`、`G`、`Am` 是测试最充分的形状。
-- 移动端浏览器对 Web Audio / Web MIDI 的支持可能因设备和浏览器而不同。
-- 即使拆分入口 chunk，Phaser 仍会让游戏启动 chunk 相对较大。
+- Vite + TypeScript，不依赖游戏引擎，打包后约 42 KB（gzip 16 KB）加一个裁剪过的字体。
+- 画面全部在 Canvas 上实时“手绘”：每条线画两遍并带随机抖动，每秒换几次抖动，像手绘动画一样微微晃动（`src/draw/sketch.ts`）。
+- 和弦识别（`src/input/mic.ts`，七和弦部分还在调试，只在当前关卡的和弦里选，避免 Cmaj7 / C 这类互相混淆）：FFT 能量折算到 12 个音级，和三和弦模板比对，再和玩家的校准结果混合，多帧投票去抖，并检测扫弦起音来判断“弹了一下”。
+- 音效全部合成：和弦用 Karplus-Strong 拨弦算法，斩击和受伤用噪声和振荡器（`src/audio/sound.ts`）。
+- 界面中英双语，第一次打开按浏览器语言选择。
+- 字体是霞鹜文楷（SIL OFL），只裁出游戏里用到的字；改了界面文字后运行 `scripts/subset-font.py` 重新裁剪。
 
 ### 本地运行
 
@@ -204,36 +46,50 @@ npm install
 npm run dev
 ```
 
-然后打开终端中显示的 Vite 本地地址。
+麦克风需要 HTTPS 或 `localhost` 才能用。
 
-### 类型检查
+## English
+
+**String Blade** is a hand-drawn guitar chord action game. Ink monsters walk in carrying a chord tag — play that chord to slash them.
+
+### How it plays
+
+- **Five stages** (Bamboo Grove, Ferry Crossing, Mountain Temple, Night Market, City Tower), each adding chords until all nine are in play.
+- **Twin-chord monsters** carry two chords that must be played in order.
+- **Boss rhythm duel**: clear the stage and the boss throws chords on the beat along a dashed lane; play each as it lands in the circle. Hitting the beat exactly is a Perfect and does double damage.
+- **Stage 6 "Coming Home": tension and release** (for players who know some theory, open from the start):
+  - Seventh chords Dm7, G7, Cmaj7, Am7, Fmaj7. Dm7 and G7 store **tension** (G7 more); playing the tonic Cmaj7 releases it all as one screen-clearing blast.
+  - Chain **Dm7 → G7 → Cmaj7** (ii–V–I) for double damage; let the meter fill without resolving and it snaps and costs a heart.
+  - The boss fights by **call and response**: it plays the first half of a phrase (say Dm7 → G7) and you play the chord that finishes it. It sometimes plays a **deceptive cadence** (G7 → Am7), where the textbook Cmaj7 is wrong.
+  - Strum along with the **rhythm lane** (folk pattern D DU UDU): Space/↓ = down, ↑ = up on the keyboard; mic and MIDI only judge timing. Hit every strum in a bar for bonus damage.
+  - A metronome, drums and bass back you up.
+- **Slow mode** for beginners: slower monsters and a wider timing window.
+- Stars (1–3) per stage depend on hearts left; progress is saved in the browser.
+
+### Inputs
+
+- **Real guitar** through the microphone, with per-chord calibration on the practice page.
+- **MIDI keyboard**: hold the chord's three notes, any octave or inversion.
+- **Keyboard / on-screen pads**: keys 1–9 map to C, G, Am, Em, D, Dm, E, A, F.
+
+### Under the hood
+
+- Vite + TypeScript with no game engine; about 42 KB of JavaScript (16 KB gzipped) plus a subset font.
+- Everything is sketched live on a canvas: each stroke is drawn twice with seeded jitter that re-rolls a few times a second, like boiling hand-drawn animation (`src/draw/sketch.ts`).
+- Chord detection (`src/input/mic.ts`) folds FFT energy into 12 pitch classes, scores triad templates blended with the player's calibration, votes over recent frames and detects strum attacks.
+- All sound is synthesised: Karplus-Strong plucked strings for chords, noise and oscillators for hits (`src/audio/sound.ts`).
+- Chinese and English UI, picked from the browser language on first visit.
+- Font: LXGW WenKai (SIL OFL), subset to the characters the game uses; rerun `scripts/subset-font.py` after changing on-screen text.
+
+### Run locally
 
 ```bash
-npm run typecheck
+npm install
+npm run dev
 ```
 
-### 构建
+Browsers only allow the microphone over HTTPS or on `localhost`.
 
-```bash
-npm run build
-```
+## License
 
-生产文件会生成到 `dist/` 目录。
-
-### 部署
-
-项目已经通过 `netlify.toml` 配置好 Netlify 部署。
-
-- 构建命令：`npm run build`
-- 发布目录：`dist`
-- Node 版本：`22`
-
-### 后续计划
-
-- **v0.2（当前版本）**：重做 Workbench 界面与首次引导、完善控制方式、丰富 Duel 技能并优化性能
-- **v0.3**：更完整的关卡系统、角色素材、更强的技能特效、更清晰的校准引导
-- **v1.0**：可玩的正式公开 Demo、排行榜、更多音乐玩法和更丰富的和弦走向内容
-
-### 许可证
-
-String Blade 使用 MIT License 开源。详见 [LICENSE](LICENSE)。
+Code: MIT (see `LICENSE`). Font: SIL Open Font License (see `src/assets/OFL-LXGWWenKai.txt`).

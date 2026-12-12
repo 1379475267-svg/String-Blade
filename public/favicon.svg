@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="String Blade">
-  <rect width="48" height="48" rx="10" fill="#111722"/>
-  <path d="M11 35 25 9h9L21 31h12l-4 8H13z" fill="#f2c14e"/>
-  <path d="M14 18h20" stroke="#4fb3ff" stroke-width="3" stroke-linecap="round"/>
+  <rect x="2" y="2" width="44" height="44" rx="11" fill="#f4ecdc" stroke="#2b2522" stroke-width="2.4"/>
+  <ellipse cx="16" cy="32" rx="8" ry="6.5" fill="#b07a45" fill-opacity=".6" stroke="#2b2522" stroke-width="2"/>
+  <circle cx="17" cy="31.5" r="2" fill="none" stroke="#2b2522" stroke-width="1.4"/>
+  <path d="M22 27 L39 9" stroke="#6f7d86" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M8 40 C 18 30, 28 22, 41 16" fill="none" stroke="#c8553d" stroke-width="2.6" stroke-linecap="round"/>
 </svg>
